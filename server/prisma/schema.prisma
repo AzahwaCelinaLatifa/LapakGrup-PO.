@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  password       String
+  shopName       String
+  whatsappNumber String
+  products       Product[]
+  createdAt      DateTime  @default(now())
+}
+
+model Product {
+  id           String           @id @default(uuid())
+  sellerId     String
+  seller       User             @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title        String
+  category     String
+  price        Int
+  imageUrl     String
+  poPeriod     String
+  readyDate    String
+  stock        Int              @default(10)
+  waClickCount Int              @default(0)
+  variants     ProductVariant[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([sellerId])
+  @@index([category])
+}
+
+model ProductVariant {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  extraPrice Int      @default(0)
+
+  @@index([productId])
+}
