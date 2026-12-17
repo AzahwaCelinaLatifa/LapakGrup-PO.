@@ -25,7 +25,7 @@ const labelBase = 'font-grotesk text-[11px] font-bold uppercase tracking-widest'
 export default function ProductFormModal({ open, onClose, onSaved, product = null }) {
   const isEdit = Boolean(product);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState(KATEGORI_OPTIONS[0].slug);
+  const [categoryText, setCategoryText] = useState(KATEGORI_OPTIONS[0].label);
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('');
   const [poPeriod, setPoPeriod] = useState('');
@@ -42,7 +42,7 @@ export default function ProductFormModal({ open, onClose, onSaved, product = nul
     setFile(null);
     if (product) {
       setTitle(product.title || '');
-      setCategory(product.category || KATEGORI_OPTIONS[0].slug);
+      setCategoryText(kategoriLabel(product.category));
       setPrice(String(product.price ?? ''));
       setStock(String(product.stock ?? ''));
       setPoPeriod(product.poPeriod || '');
@@ -55,7 +55,7 @@ export default function ProductFormModal({ open, onClose, onSaved, product = nul
       );
     } else {
       setTitle('');
-      setCategory(KATEGORI_OPTIONS[0].slug);
+      setCategoryText(KATEGORI_OPTIONS[0].label);
       setPrice('');
       setStock('');
       setPoPeriod('');
@@ -93,7 +93,7 @@ export default function ProductFormModal({ open, onClose, onSaved, product = nul
 
     const payload = {
       title: title.trim(),
-      category,
+      category: categoryText.trim() || KATEGORI_OPTIONS[0].label,
       price: Number(price) || 0,
       stock: stock === '' ? 10 : Number(stock) || 0,
       poPeriod: poPeriod.trim(),
@@ -153,18 +153,23 @@ export default function ProductFormModal({ open, onClose, onSaved, product = nul
               <input className={`${inputBase} mt-1`} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Pizza Frozen Mozarella" />
             </label>
 
-            <label className="block">
-              <span className={labelBase}>Kategori</span>
-              <select className={`${inputBase} mt-1 cursor-pointer appearance-none`} value={category} onChange={(e) => setCategory(e.target.value)}>
-                {KATEGORI_OPTIONS.some((k) => k.slug === category) ? null : (
-                  <option value={category}>{kategoriLabel(category)}</option>
-                )}
+            <label className="block sm:col-span-2">
+              <span className={labelBase}>Kategori (pilih atau ketik baru)</span>
+              <input
+                className={`${inputBase} mt-1`}
+                list="kategori-saran"
+                value={categoryText}
+                onChange={(e) => setCategoryText(e.target.value)}
+                placeholder="Contoh: Frozen Food, Hampers, Kerajinan, Preloved..."
+              />
+              <datalist id="kategori-saran">
                 {KATEGORI_OPTIONS.map((k) => (
-                  <option key={k.slug} value={k.slug}>
-                    {k.label}
-                  </option>
+                  <option key={k.slug} value={k.label} />
                 ))}
-              </select>
+              </datalist>
+              <span className="mt-1 block text-[10px] font-medium text-ink/50">
+                Kategori baru otomatis tersimpan dan langsung muncul di filter etalase.
+              </span>
             </label>
 
             <div className="grid grid-cols-2 gap-4">

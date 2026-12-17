@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, SearchX, TriangleAlert } from 'lucide-react';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard';
+import ProductDetailModal from '../components/ProductDetailModal';
 import SkeletonCard from '../components/SkeletonCard';
 
 function kategoriLabel(slug) {
@@ -18,6 +19,7 @@ export default function HomePage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Semua Kategori');
   const [urlCategory, setUrlCategory] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   /* Filter kategori dari link footer (/?category=slug) */
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function HomePage() {
       .then((res) => {
         if (!cancelled) setCategories(res.data.categories || []);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -172,9 +174,18 @@ export default function HomePage() {
         {!loading && !error && filtered.length > 0 && (
           <div className="grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {filtered.map((p, i) => (
-              <ProductCard key={p.id} product={p} index={i} />
+              <ProductCard key={p.id} product={p} index={i} onOpen={setSelectedProduct} />
             ))}
           </div>
+        )}
+
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            otherProducts={products.filter((p) => p.id !== selectedProduct.id)}
+            onClose={() => setSelectedProduct(null)}
+            onSelectOther={setSelectedProduct}
+          />
         )}
       </main>
     </>

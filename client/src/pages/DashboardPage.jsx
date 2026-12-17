@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Boxes,
   CalendarDays,
-  CheckCheck,
   Clock3,
   MessageCircle,
   PackageOpen,
@@ -20,6 +19,7 @@ import {
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ProductFormModal from '../components/ProductFormModal';
+import ConfirmModal from '../components/ConfirmModal';
 import { formatRupiah } from '../components/ProductCard';
 
 function kategoriLabel(slug) {
@@ -53,6 +53,7 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [confirmHapus, setConfirmHapus] = useState(null);
+  const produkHapus = confirmHapus ? products.find((p) => p.id === confirmHapus) : null;
 
   const muatData = useCallback(async () => {
     setLoading(true);
@@ -188,9 +189,8 @@ export default function DashboardPage() {
                       className={`h-full w-full object-cover ${habis ? 'grayscale-[65%] brightness-[75%]' : ''}`}
                     />
                     <span
-                      className={`absolute left-1.5 top-1.5 border-2 border-ink px-1.5 py-0.5 font-grotesk text-[9px] font-bold uppercase tracking-wider ${
-                        habis ? 'bg-pastelred' : 'bg-mint'
-                      }`}
+                      className={`absolute left-1.5 top-1.5 border-2 border-ink px-1.5 py-0.5 font-grotesk text-[9px] font-bold uppercase tracking-wider ${habis ? 'bg-pastelred' : 'bg-mint'
+                        }`}
                     >
                       {habis ? 'Stok Habis' : 'Open PO'}
                     </span>
@@ -242,9 +242,8 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busyId === p.id}
                         onClick={() => toggleStok(p)}
-                        className={`inline-flex items-center gap-1 border-2 border-ink px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0px_#18181B] transition-all duration-150 hover:-translate-y-0.5 disabled:opacity-50 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
-                          habis ? 'bg-mint' : 'bg-pastelred'
-                        }`}
+                        className={`inline-flex items-center gap-1 border-2 border-ink px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0px_#18181B] transition-all duration-150 hover:-translate-y-0.5 disabled:opacity-50 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${habis ? 'bg-mint' : 'bg-pastelred'
+                          }`}
                       >
                         <Power size={12} strokeWidth={2.5} strokeLinecap="square" />
                         {habis ? 'Buka PO Lagi (stok 10)' : 'Tandai Habis (stok 0)'}
@@ -262,36 +261,14 @@ export default function DashboardPage() {
                         Edit
                       </button>
 
-                      {confirmHapus === p.id ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busyId === p.id}
-                            onClick={() => hapusProduk(p)}
-                            className="inline-flex items-center gap-1 border-2 border-ink bg-errorbg px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0px_#18181B] disabled:opacity-50"
-                          >
-                            <Trash2 size={12} strokeWidth={2.5} strokeLinecap="square" />
-                            Ya, hapus
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmHapus(null)}
-                            className="inline-flex items-center gap-1 border-2 border-ink bg-white px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide"
-                          >
-                            <CheckCheck size={12} strokeWidth={2.5} strokeLinecap="square" />
-                            Batal
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmHapus(p.id)}
-                          className="inline-flex items-center gap-1 border-2 border-ink bg-errorbg px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide shadow-[2px_2px_0px_#18181B] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-                        >
-                          <Trash2 size={12} strokeWidth={2.5} strokeLinecap="square" />
-                          Hapus
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setConfirmHapus(p.id)}
+                        className="inline-flex items-center gap-1 border-2 border-ink bg-errorbg px-2.5 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-wide text-[#DC2626] shadow-[2px_2px_0px_#18181B] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                      >
+                        <Trash2 size={12} strokeWidth={2.5} strokeLinecap="square" />
+                        Hapus
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -300,6 +277,20 @@ export default function DashboardPage() {
           </div>
         )}
       </section>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmHapus)}
+        variant="danger"
+        title="Hapus Produk dari Etalase?"
+        message={`Produk "${produkHapus ? produkHapus.title : ''}" akan dihapus permanen dari etalase beserta variannya.`}
+        confirmText="Ya, Hapus Produk"
+        cancelText="Batal"
+        isLoading={Boolean(produkHapus && busyId === produkHapus.id)}
+        onConfirm={() => {
+          if (produkHapus) hapusProduk(produkHapus);
+        }}
+        onCancel={() => setConfirmHapus(null)}
+      />
 
       <ProductFormModal
         open={modalOpen}

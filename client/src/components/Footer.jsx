@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CalendarDays, MessageCircle, Sparkle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MessageCircle, Plus } from 'lucide-react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 function kategoriLabel(slug) {
   return String(slug || '')
@@ -9,16 +10,9 @@ function kategoriLabel(slug) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function Zigzag() {
-  return (
-    <svg viewBox="0 0 120 12" width="120" height="12" className="text-turmeric/50" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square">
-      <path d="M2 10 L12 2 L22 10 L32 2 L42 10 L52 2 L62 10 L72 2 L82 10 L92 2 L102 10 L112 2 L118 10" />
-    </svg>
-  );
-}
-
 export default function Footer() {
   const [categories, setCategories] = useState([]);
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,7 +21,7 @@ export default function Footer() {
       .then((res) => {
         if (!cancelled) setCategories(res.data.categories || []);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -42,94 +36,80 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t-[6px] border-turmeric bg-ink text-cream">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-12 sm:px-8 md:grid-cols-3">
-        <div>
-          <div className="inline-flex items-center gap-2 border-2 border-cream bg-turmeric px-3 py-2 font-grotesk text-sm font-bold uppercase tracking-widest text-ink shadow-[3px_3px_0px_#FAF7F0]">
-            <Sparkle size={16} strokeWidth={2.5} strokeLinecap="square" />
-            LAPAKGRUP.PO
+    <footer className="border-t-4 border-turmeric bg-ink pt-10 pb-6 text-cream">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 sm:px-8 md:grid-cols-12">
+        {/* Kolom 1: Brand */}
+        <div className="md:col-span-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-turmeric bg-turmeric font-grotesk text-sm font-bold text-ink shadow-[3px_3px_0px_rgba(250,247,240,0.85)]">
+              .PO
+            </span>
+            <span className="font-grotesk text-base font-bold uppercase tracking-widest">LAPAKGRUP.PO</span>
           </div>
-          <p className="mt-4 max-w-xs text-sm font-medium leading-relaxed text-cream/70">
-            Etalase pre-order terpusat untuk komunitas dan grup WhatsApp. Semua lapak anggota tampil rapi dalam satu halaman: harga jelas, tanggal ready pasti, pesanan langsung ke WhatsApp pelapak pemilik produknya.
+          <p className="mt-3 max-w-xs text-sm font-medium leading-relaxed text-cream/60">
+            Etalase pre-order terpusat untuk komunitas dan grup WhatsApp, dari warga untuk warga.
           </p>
-          <span className="mt-5 inline-flex items-center gap-2 border-2 border-cream px-3 py-1.5 font-grotesk text-[11px] font-bold uppercase tracking-widest text-mintlive">
-            <span className="live-dot h-3 w-3 rounded-full border-2 border-cream bg-mintlive" />
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-turmeric px-3 py-1 font-grotesk text-[10px] font-bold uppercase tracking-widest text-mintlive shadow-[3px_3px_0px_rgba(250,247,240,0.85)]">
+            <span className="live-dot h-2.5 w-2.5 rounded-full border border-cream/60 bg-mintlive" />
             Open Kloter
           </span>
         </div>
 
-        <div>
-          <h3 className="font-grotesk text-sm font-bold uppercase tracking-widest text-turmeric">Jelajah Kategori</h3>
-          <ul className="mt-4 grid grid-cols-2 gap-2">
-            <li>
-              <button
-                type="button"
-                onClick={() => pilihKategori('')}
-                className="w-full border-2 border-cream/60 px-2.5 py-1.5 text-left font-grotesk text-[11px] font-bold uppercase tracking-wide text-cream/80 transition-all duration-150 hover:-translate-y-0.5 hover:border-cream"
-              >
-                Semua Kategori
-              </button>
-            </li>
+        {/* Kolom 2: Kategori */}
+        <div className="md:col-span-4">
+          <h3 className="font-grotesk text-[11px] font-bold uppercase tracking-widest text-cream/80">Kategori Etalase</h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => pilihKategori('')}
+              className="rounded-lg border-2 border-zinc-700 px-3 py-1.5 text-xs font-medium text-cream/70 transition-all duration-150 hover:-translate-y-0.5 hover:border-turmeric hover:bg-turmeric hover:text-ink"
+            >
+              Semua Kategori
+            </button>
             {categories.map((c) => (
-              <li key={c.category}>
-                <button
-                  type="button"
-                  onClick={() => pilihKategori(c.category)}
-                  className="w-full border-2 border-cream/60 px-2.5 py-1.5 text-left font-grotesk text-[11px] font-bold uppercase tracking-wide text-cream/80 transition-all duration-150 hover:-translate-y-0.5 hover:border-cream"
-                >
-                  {kategoriLabel(c.category)} ({c.total})
-                </button>
-              </li>
+              <button
+                key={c.category}
+                type="button"
+                onClick={() => pilihKategori(c.category)}
+                className="rounded-lg border-2 border-zinc-700 px-3 py-1.5 text-xs font-medium text-cream/70 transition-all duration-150 hover:-translate-y-0.5 hover:border-turmeric hover:bg-turmeric hover:text-ink"
+              >
+                {kategoriLabel(c.category)}
+              </button>
             ))}
-          </ul>
-          <p className="mt-3 text-[11px] font-medium text-cream/50">
-            Klik kategori untuk memfilter etalase dan kembali ke daftar produk.
-          </p>
+          </div>
         </div>
 
-        <div>
-          <h3 className="font-grotesk text-sm font-bold uppercase tracking-widest text-turmeric">Jadwal Pelapak</h3>
-          <ul className="mt-4 space-y-3">
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border-2 border-cream text-turmeric">
-                <CalendarDays size={14} strokeWidth={2.5} strokeLinecap="square" />
-              </span>
-              <div>
-                <p className="font-grotesk text-xs font-bold uppercase tracking-wide">Jadwal per pelapak</p>
-                <p className="text-xs font-medium text-cream/70">
-                  Jadwal tutup PO &amp; tanggal ready mengikuti masing-masing pelapak di setiap kartu produk.
-                </p>
-              </div>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border-2 border-cream text-turmeric">
-                <Sparkle size={14} strokeWidth={2.5} strokeLinecap="square" />
-              </span>
-              <div>
-                <p className="font-grotesk text-xs font-bold uppercase tracking-wide">Punya lapak sendiri?</p>
-                <p className="text-xs font-medium text-cream/70">Daftar akun pelapak dan pasang produk PO kamu di etalase ini.</p>
-              </div>
-            </li>
-          </ul>
-          <a
-            href={`https://wa.me/6281110002001?text=${encodeURIComponent('Halo admin LapakGrup PO, saya mau tanya-tanya soal etalase PO saat ini.')}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center gap-2 border-2 border-cream bg-waprope px-4 py-2.5 font-grotesk text-xs font-bold uppercase tracking-widest text-white shadow-[3px_3px_0px_#FAF7F0] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          >
-            <MessageCircle size={16} strokeWidth={2.5} strokeLinecap="square" />
-            Tanya Admin Grup
-          </a>
+        {/* Kolom 3: Aksi pelapak & admin */}
+        <div className="md:col-span-3">
+          <h3 className="font-grotesk text-[11px] font-bold uppercase tracking-widest text-cream/80">Punya Lapak Sendiri?</h3>
+          <p className="mt-3 text-xs font-medium leading-relaxed text-cream/60">
+            Pasang produk PO kamu di etalase ini dan pantau klik order pembeli.
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            <Link
+              to={isAuthenticated ? '/dashboard' : '/register'}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-[#FACC15] bg-[#FACC15] px-3 py-2 font-grotesk text-[11px] font-bold uppercase tracking-wide text-ink shadow-[3px_3px_0px_rgba(250,247,240,0.85)] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            >
+              <Plus size={14} strokeWidth={2.5} strokeLinecap="square" />
+              Buka Lapak
+            </Link>
+            <a
+              href={`https://wa.me/6281110002001?text=${encodeURIComponent('Halo admin LapakGrup PO, saya mau tanya-tanya soal etalase PO saat ini.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-cream/80 px-3 py-2 font-grotesk text-[11px] font-bold uppercase tracking-wide text-cream transition-all duration-150 hover:-translate-y-0.5 hover:border-turmeric hover:text-turmeric active:translate-x-[2px] active:translate-y-[2px]"
+            >
+              <MessageCircle size={14} strokeWidth={2.5} strokeLinecap="square" />
+              Tanya Admin Grup
+            </a>
+          </div>
         </div>
       </div>
 
-      <div className="border-t-2 border-cream/20">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-5 sm:px-8">
-          <p className="font-grotesk text-xs font-bold uppercase tracking-widest text-cream/80">
-            LapakGrup PO — Etalase Komunitas
-          </p>
-          <Zigzag />
-        </div>
+      {/* Bottom bar bersih */}
+      <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-zinc-800 px-5 pt-5 sm:px-8">
+        <p className="text-xs font-medium text-cream/60">© 2026 LAPAKGRUP.PO — Etalase Pre-Order Komunitas</p>
+        <p className="text-xs font-medium text-cream/60">Transaksi langsung ke WhatsApp masing-masing pelapak</p>
       </div>
     </footer>
   );
